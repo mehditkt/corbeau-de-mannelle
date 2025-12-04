@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>darkweb — Déverrouillage</title>
+  <style>
+    :root{--bg:#000;--fg:#e9e9e9;--accent:#0a84ff}
+    html,body{height:100%;margin:0}
+    body{
+      background:var(--bg);
+      color:var(--fg);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      -webkit-font-smoothing:antialiased;
+      display:flex;align-items:center;justify-content:center;flex-direction:column;gap:24px;padding:32px;
+    }
+    h1.logo{
+      font-weight:800;letter-spacing:6px;margin:0;font-size:48px;color:transparent;
+      -webkit-text-stroke:1px var(--fg);
+      text-transform:lowercase;
+    }
+
+    /* Card in the middle */
+    .card{
+      width:min(760px,92%);
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.06);
+      padding:28px;border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      display:flex;flex-direction:column;align-items:center;gap:18px;
+    }
+    .card h2{margin:0;font-size:20px;text-transform:lowercase}
+    .hint{font-size:13px;opacity:0.7}
+
+    /* bottom rectangle that contains the input */
+    .keybox{
+      width:100%;display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:6px;
+    }
+    input.key{
+      flex:1;padding:14px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.08);background:rgba(255,255,255,0.02);color:var(--fg);
+      font-size:16px;outline:none
+    }
+    button.unlock{
+      padding:12px 18px;border-radius:10px;border:0;background:var(--accent);color:white;font-weight:700;cursor:pointer;
+      transition:transform .12s ease;
+    }
+    button.unlock:active{transform:scale(.98)}
+
+    /* Letter shown after unlock */
+    .letter{
+      width:min(720px,88%);max-width:720px;background:rgba(255,255,255,0.96);color:#0b0b0b;padding:28px;border-radius:8px;box-shadow:0 20px 50px rgba(10,10,10,0.6);
+      font-size:15px;line-height:1.5;display:none;white-space:pre-wrap;
+    }
+
+    /* small footer note */
+    .footer{font-size:12px;opacity:0.6}
+
+    /* simple typewriter animation for the letter text */
+    .typed{font-family: "Courier New", monospace;white-space:pre-wrap}
+
+    /* responsive */
+    @media (max-width:520px){
+      h1.logo{font-size:34px}
+      .card{padding:18px}
+    }
+  </style>
+</head>
+<body>
+  <h1 class="logo">darkweb</h1>
+
+  <div class="card" id="ui">
+    <h2>deverouiller le corbeau</h2>
+    <div class="hint">entre la clé exacte dans la zone en bas pour déverrouiller le contenu</div>
+
+    <div style="width:100%;height:1px;background:rgba(255,255,255,0.03);border-radius:2px"></div>
+
+    <div class="keybox">
+      <input class="key" id="keyInput" placeholder="sesir la cle" aria-label="Saisir la clé" />
+      <button class="unlock" id="unlockBtn">déverouiller</button>
+    </div>
+  </div>
+
+  <div class="letter" id="letter" role="article" aria-live="polite"></div>
+
+  
+
+  <script>
+    (function(){
+      const CORRECT = 'alph-apq3-32Rk-PTy1-233H'; // clé exacte fournie
+      const btn = document.getElementById('unlockBtn');
+      const input = document.getElementById('keyInput');
+      const ui = document.getElementById('ui');
+      const letter = document.getElementById('letter');
+
+      const story = `le corbeau est enfaite un nom que amine a trouver dans le document de madame mokhtari ct un mec de la classe qui s'etait nommer corbeau voyageur et du coup il disait za3ma c toi pour rigoler 
+et moi quand j dit vers la guauche et tt droit je parlait de la personne que tu aime qui est a ta guauche et tt droit sa veut dire que tu partira pas chez quelqu'un d'autres ne dit rien au autres c'est un secret`;
+
+      function showFailure(){
+        // petit shake
+        ui.animate([
+          { transform: 'translateY(0)' },
+          { transform: 'translateY(-6px)' },
+          { transform: 'translateY(0)' }
+        ], { duration: 220, iterations: 1 });
+        input.value = '';
+        input.focus();
+      }
+
+      function unlock(){
+        // EXACT match required — no trimming, no case-insensitive match
+        if(input.value === CORRECT){
+          // change background to blue and reveal the letter
+          document.body.style.background = '#0a6cff';
+          document.body.style.color = '#ffffff';
+          ui.style.display = 'none';
+          letter.style.display = 'block';
+          // show the "pirate letter" with a typewriter effect
+          typeWriter(letter, story, 10);
+        } else {
+          showFailure();
+        }
+      }
+
+      btn.addEventListener('click', unlock);
+      input.addEventListener('keydown', function(e){ if(e.key === 'Enter') unlock(); });
+
+      // simple typewriter effect that fills the element (no external libs)
+      function typeWriter(el, text, speed){
+        el.textContent = '';
+        el.classList.add('typed');
+        let i = 0;
+        const t = setInterval(()=>{
+          el.textContent += text.charAt(i);
+          i++;
+          if(i >= text.length){ clearInterval(t); }
+        }, speed);
+      }
+
+      // Accessibility: focus the input on load
+      input.focus();
+    })();
+  </script>
+</body>
+</html>
